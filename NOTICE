@@ -1,0 +1,39 @@
+# NOTICE — 第三方组件声明
+
+本项目自有代码依 `LICENSE`（PolyForm Noncommercial License 1.0.0 + 附加禁止非法用途条款）发布。
+下列第三方组件随代码以库或本地静态资源形式引用，各自保留其原始许可证；如与本项目许可存在冲突，以对应第三方组件的原始许可证为准。
+
+## Python 运行时 / 解析引擎
+
+| 组件 | 用途 | 上游仓库 | 许可证（以仓库为准） |
+| --- | --- | --- | --- |
+| yt-dlp | 站点解析与 HLS/DASH 分片下载 | https://github.com/yt-dlp/yt-dlp | Unlicense（公有领域） |
+| gallery-dl | 图片站抓取 | https://github.com/mikf/gallery-dl | MIT |
+| streamlink | 直播/流媒体线路 | https://github.com/streamlink/streamlink | BSD-2-Clause |
+| scrapling | 页面侦察与渲染抓取 | https://github.com/scrapling/scrapling | 见上游 LICENSE |
+| patchright | 反检测浏览器自动化 | https://github.com/Kaliiiiiiiiii-Vinyzu/patchright | Apache-2.0 |
+| playwright | 浏览器自动化底层 | https://github.com/microsoft/playwright | Apache-2.0 |
+| pychromecast | Chromecast 投屏 | https://github.com/home-assistant-libs/pychromecast | MIT |
+| pyatv | AirPlay / Apple TV 投屏 | https://github.com/postlund/pyatv | MIT |
+| httpx | HTTP 客户端 | https://github.com/encode/httpx | BSD-3-Clause |
+| curl_cffi | 仿浏览器指纹 HTTP 客户端 | https://github.com/lexbor/curl_cffi | MIT |
+| imageio-ffmpeg | 内置 ffmpeg 二进制 | https://github.com/imageio/imageio-ffmpeg | BSD-2-Clause |
+| python-qrcode | 本地二维码生成 | https://github.com/lincolnloop/python-qrcode | BSD-3-Clause |
+
+## 前端静态资源（`app/web/vendor/`，本地托管）
+
+| 组件 | 用途 | 上游仓库 | 许可证（以仓库为准） |
+| --- | --- | --- | --- |
+| Video.js | 视频播放器 | https://github.com/videojs/video.js | MIT |
+| APlayer | 音乐播放器 | https://github.com/DIYgod/APlayer | 见上游 LICENSE |
+| epub.js | 电子书渲染 | https://github.com/futurepress/epub.js | BSD-2-Clause |
+| JSZip | 压缩包解压 | https://github.com/Stuk/jszip | MIT |
+
+## 外部投屏程序（不随本仓库分发，由用户自行安装）
+
+| 组件 | 用途 | 上游仓库 | 许可证 |
+| --- | --- | --- | --- |
+| scrcpy | USB 安卓投屏控制 | https://github.com/Genymobile/scrcpy | Apache-2.0 |
+| Deskreen | 局域网镜像投屏 | https://github.com/pavlobu/deskreen | MIT |
+
+> 说明：上表许可证名称仅作索引，具体条款、版权声明与免责声明以各上游仓库 `LICENSE` / `NOTICE` 为准。
