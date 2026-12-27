@@ -1,0 +1,18 @@
+{
+  "connectors": {
+    "yt-dlp": {
+      "install": {
+        "win32": ["py -m pip install -U yt-dlp"],
+        "darwin": ["python3 -m pip install -U yt-dlp"],
+        "linux": ["python3 -m pip install -U yt-dlp"],
+        "default": ["python3 -m pip install -U yt-dlp"]
+      },
+      "versionCheck": {
+        "win32": ["yt-dlp --version"],
+        "darwin": ["yt-dlp --version"],
+        "linux": ["yt-dlp --version"],
+        "default": ["yt-dlp --version"]
+      }
+    }
+  }
+}
