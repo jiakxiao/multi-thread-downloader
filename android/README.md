@@ -35,7 +35,7 @@ $env:GRADLE_USER_HOME='<用户目录>\.gradle'
 & '<Gradle 安装目录>\bin\gradle.bat' --offline --no-daemon assembleRelease
 ```
 
-产物：`app\build\outputs\apk\release\app-release.apk`，然后复制到 `dist\MTDownloader-2.6.0.apk`。
+产物：`app\build\outputs\apk\release\app-release.apk`，然后复制到 `dist\MTDownloader-2.7.10.apk`。
 
 > 第一次尝试用 Gradle 8.13 + 旧 Gradle 缓存（AGP 8.10.1）离线构建会缺 `kotlin-reflect:2.1.0`
 > 等依赖；改用本机已有的 AGP 9.1.0 + Gradle 9.3.1 缓存（`<用户目录>\.gradle`）即可离线成功。
@@ -43,7 +43,7 @@ $env:GRADLE_USER_HOME='<用户目录>\.gradle'
 ## 安装与使用
 
 1. 电脑上运行 `dist\MTDownloader.exe`（默认 0.0.0.0:8765，需放行 Windows 防火墙 8765 端口，例如点工作台右栏「扫码打不开？放行防火墙」）。
-2. 手机与电脑连同一个 Wi-Fi；`adb install -r dist\MTDownloader-2.6.0.apk` 或直接拷贝 APK 安装。
+2. 手机与电脑连同一个 Wi-Fi；`adb install -r dist\MTDownloader-2.7.10.apk` 或直接拷贝 APK 安装。
 3. 打开 App；若电脑 IP 不是 `192.168.1.100`，点右上角 ⚙ 填写 `http://<电脑IP>:8765` 后「连接」。
 
 ## 修改后重新验证

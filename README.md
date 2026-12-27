@@ -133,7 +133,7 @@ py app/server.py --host 127.0.0.1   # 只让本机访问（手机扫码就用不
 | 文件 | 说明 |
 | --- | --- |
 | `dist\MTDownloader.exe` | 单文件 Windows 程序。双击启动后与 `py app/server.py` 完全等价（自动打开工作台，默认 `0.0.0.0:8765`），内置 yt-dlp、ffmpeg、全部网页与识别脚本，**无需另装 Python / yt-dlp / ffmpeg**。参数同样支持 `--port` / `--host` / `--no-browser`；内部用 `--engine` / `--inspect` / `--ytdlp` 分派下载、识别、yt-dlp 子命令。 |
-| `dist\MTDownloader-2.6.0.apk` | 安卓手机 App（WebView 壳，Android 8.0+ / minSdk 26）。**电脑端必须先运行 MTDownloader.exe**，手机与电脑连同一个 Wi-Fi，App 里填电脑地址（默认 `http://192.168.1.100:8765`，可在右上角 ⚙ 或连不上时的错误页里修改）。 |
+| `dist\MTDownloader-2.7.10.apk` | 安卓手机 App（WebView 壳，Android 8.0+ / minSdk 26）。**电脑端必须先运行 MTDownloader.exe**，手机与电脑连同一个 Wi-Fi，App 里填电脑地址（默认 `http://192.168.1.100:8765`，可在右上角 ⚙ 或连不上时的错误页里修改）。 |
 
 手机 App 的功能与网页手机版 `/m` 一致：
 
@@ -154,7 +154,7 @@ cd android
 $env:JAVA_HOME='<JDK21 路径>'; $env:ANDROID_HOME='<Android SDK 路径>'; $env:ANDROID_SDK_ROOT=$env:ANDROID_HOME
 $env:GRADLE_USER_HOME='<用户目录>\.gradle'
 & '<Gradle 安装目录>\bin\gradle.bat' --offline --no-daemon assembleRelease
-# 产物：android\app\build\outputs\apk\release\app-release.apk（已复制为 dist\MTDownloader-2.6.0.apk）
+# 产物：android\app\build\outputs\apk\release\app-release.apk（已复制为 dist\MTDownloader-2.7.10.apk）
 ```
 
 发布成品包（仅走 Release 附件，不进源码树）：

@@ -93,7 +93,7 @@ public class MainActivity extends Activity {
         ws.setAllowFileAccess(false);
         ws.setAllowContentAccess(false);
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-        ws.setUserAgentString(ws.getUserAgentString() + " MtdlApp/2.6");
+        ws.setUserAgentString(ws.getUserAgentString() + " MtdlApp/2.7.10");
         try {
             CookieManager.getInstance().setAcceptCookie(true);
         } catch (Exception ignored) {
