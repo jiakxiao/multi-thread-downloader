@@ -27,6 +27,14 @@ scrapling install                   # 可选：links --render 侦察
 py skills/multi-thread-downloader/scripts/mtdl.py doctor
 ```
 
+### 外部程序（aria2c / ffmpeg）
+
+`aria2c`、`ffmpeg` 是**系统级外部程序**，不随源码仓库分发，需自行安装（上方 `winget` 命令）：
+
+- **aria2c**：直链 / 磁力 / BT 的多连接下载。未安装时自动退回内置分片引擎（仍可多线程下载，但不支持磁力与 BT）。
+- **ffmpeg**：合并音视频、无损重封装为 MP4、提取 mp3、内嵌字幕。未安装时退回 `imageio-ffmpeg` 自带的 ffmpeg 二进制；两者都没有时，HLS 分片只落盘不合并。
+- 冻结打包版（EXE）已内置 `imageio-ffmpeg` 的 ffmpeg；`aria2c` 仍需系统安装或放到 `PATH` / EXE 同级目录。
+
 ## 二、网页工作台（一体化界面）
 
 ```bash
@@ -48,7 +56,7 @@ py app/server.py --host 127.0.0.1   # 只让本机访问（手机扫码就用不
 
 - **左栏**：网址输入框 + 右侧「爬取」按钮，下面是「要爬哪个？」关键词框（如 `双帝之战`，
   留空则列出页面上全部候选）；再往下是进度条、可折叠的文件目录树。
-  文件树从**此电脑**开始一路展开上级目录（此电脑 → Windows-SSD (C:) → Users → Lenovo → Downloads → 下载目录），
+  文件树从**此电脑**开始一路展开上级目录（此电脑 → 磁盘 → Users → `<用户名>` → Downloads → 下载目录），
   下载目录里的子文件夹和文件（视频 / 音乐 / 小说…）逐层嵌套显示（上级目录只展示，不带新建/删除按钮），
   打开页面就能看到文件在各自的文件夹里，不需要再点路径或磁盘目录树去翻。「改路径」只需输入或点快捷路径后「应用」；
   切目录写入 `~/.mtdl/web.json`，重启后仍生效。
@@ -118,7 +126,9 @@ py app/server.py --host 127.0.0.1   # 只让本机访问（手机扫码就用不
 
 ## 打包版（EXE / APK）
 
-不想装 Python 环境时，直接用打包好的成品（`dist\` 目录）：
+> **成品包分发约定**：源码仓库**不随附** EXE / APK 安装包。`dist/`、`build/`、`android/app/build/` 均已在 `.gitignore` 中排除，clone 仓库后不会自带这些产物。需要成品包时，在**本地**按下方命令打包，再把生成的安装包作为 **GitHub Release 附件**单独上传；成品包只走 Release 附件，不进入源码树、不随 clone 分发。
+
+本地打包产物（仅供本机使用，不入库）：
 
 | 文件 | 说明 |
 | --- | --- |
@@ -147,19 +157,27 @@ $env:GRADLE_USER_HOME='<用户目录>\.gradle'
 # 产物：android\app\build\outputs\apk\release\app-release.apk（已复制为 dist\MTDownloader-2.6.0.apk）
 ```
 
+发布成品包（仅走 Release 附件，不进源码树）：
+
+1. 本地按上方命令产出 `dist\MTDownloader.exe` 与 `dist\*.apk`；
+2. 在 GitHub 仓库新建 Release（打标签如 `v2.7.10`）；
+3. 把 EXE / APK 作为 Release 附件上传，源码仍只通过 `main` 分支分发。
+
+> 不把安装包提交进 `dist/` 或随 clone 下发；`.gitignore` 已排除 `dist/`、`build/`、`android/app/build/`。
+
 安卓工程源码在 `android/`，详见 `android/README.md`。
 
 ## 三、命令行用法
 
 ```bash
-mtdl "https://站点/watch/xxx" -d D:\Downloads        # 视频/剧集
-mtdl "https://站点/album" --mp3 -d D:\Music          # 只要音频
+mtdl "https://站点/watch/xxx" -d <下载目录>        # 视频/剧集
+mtdl "https://站点/album" --mp3 -d <音乐目录>          # 只要音频
 mtdl "https://example.com/big.zip" -n 16             # 直链大文件
-mtdl -i urls.txt -d D:\Downloads -j 4                # 批量
+mtdl -i urls.txt -d <下载目录> -j 4                # 批量
 mtdl links "https://页面" --render                    # 侦察直链
 mtdl "https://站点/watch/xxx" --dry-run              # 只解析不下载
 mtdl "https://站点/watch/xxx" --out-name "双帝之战 第01集"   # 自定义输出文件名
-mtdl book "https://站点/book/123/" -d D:\Books --out-name "书名"  # 抓小说目录并合并 TXT
+mtdl book "https://站点/book/123/" -d <小说目录> --out-name "书名"  # 抓小说目录并合并 TXT
 py .../scripts/mtdl_inspect.py "https://页面" --json  # 只识别页面上的视频/音乐/小说候选
 ```
 
@@ -196,7 +214,27 @@ app/web/vendor/                                   video.js / APlayer / epub.js /
 - **文件树**：`GET /api/files` 返回下载目录内的文件/文件夹树（前端 `GET /api/fs` 仅本机可调，远程设备 403，只用于取磁盘卷标名以显示上级目录链：此电脑 → 磁盘 → … → 下载目录）；`POST /api/mkdir {path,name}` 在下载根目录内新建文件夹（校验非法字符/保留名/重名）；`POST /api/delete {path,dir}` 只允许删除下载根目录内的文件或文件夹（越界/根目录本身都会被拒）：文件 `os.remove`、文件夹 `shutil.rmtree` 彻底删除。`#delMask` 是彻底删除确认弹窗。
 - **代理自愈**：启动子进程前探测 `http_proxy` 等变量指向的端口，连不上就摘掉并强制直连（服务器上的死代理是之前 0% 失败的根因）；子进程 stdout 固定 UTF-8，中文标题不再乱码。
 
-## 六、开发
+## 六、克隆后需自行补齐的资源
+
+### 图标（二进制，未随仓库上传）
+
+图标为二进制文件，`.gitignore` 已排除 `*.ico` / `*.png`，clone 仓库后需自行补齐：
+
+| 路径 | 用途 | 建议规格 |
+| --- | --- | --- |
+| `build_tools/app_icon.ico` | Windows EXE 图标（PyInstaller 打包，见 `build_tools/mtdl.spec`） | 多尺寸 .ico（16 / 32 / 48 / 256） |
+| `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png` | 安卓桌面启动图标 | 192×192 px（xxxhdpi） |
+| `com.doubao/assets/icon.png` | 插件清单图标（`plugin.json` 引用） | 方形 PNG |
+
+> web 工作台当前未引用 favicon；如需浏览器标签图标，可在 `app/web/` 放图标并在 `index.html` 增加 `<link rel="icon">`。
+
+### 占位信息与隐私
+
+- 仓库内的局域网 IP（`192.168.1.100`）、JDK / Android SDK / Gradle 路径均为**占位示例**，克隆后按本机实际环境修改；文档与代码默认值不含本机真实地址或个人绝对路径。
+- 仓库**不含** GitHub 令牌、OAuth `client_id` / `client_secret`、签名私钥、keystore 口令等任何凭证；OAuth 凭证默认留空，仅从本机配置 `~/.mtdl/web.json` 读取，不写日志、不下发完整值。
+- 签名库 `*.keystore` / `*.jks` / `*.p12`、`keystore.properties`、`local.properties` 已在 `.gitignore` 排除，不随仓库分发；安卓签名配置从上述本地私有文件读取，缺失时不配置签名。
+
+## 七、开发
 
 ```sh
 dbx upload   # 上传到个人工程（本人可见）
@@ -204,6 +242,6 @@ dbx status   # 查看绑定和版本
 dbx pull     # 拉回线上最新版本
 ```
 
-## 七、边界
+## 八、边界
 
 只用于下载有权获取的内容。不处理 DRM、付费墙、会员专享内容的破解。
