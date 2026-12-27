@@ -55,6 +55,8 @@ oh_modules/
 .supervisor/CONTRACT.md
 .supervisor/PINNED.md
 .supervisor/STATUS.md
+AGENTS.md
+DESIGN.md
 
 # ---- 平台内部目录 ----
 .agents/

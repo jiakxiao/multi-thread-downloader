@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
+<title>多线程下载器 · 工作台</title>
+<link rel="stylesheet" href="/static/vendor/video-js.min.css">
+<link rel="stylesheet" href="/static/vendor/APlayer.min.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>多线程下载器
+    <span class="ver">Web v2</span>
+  </div>
+  <div class="top-meta">
+    <span class="chip" id="rootChip">目录加载中</span>
+    <span class="chip" id="lanChip">局域网 —</span>
+    <button id="updateMenuBtn" class="btn small ghost upd-menu-btn" title="插件更新">
+      插件更新<span class="upd-menu-dot" id="updateMenuBadge" hidden></span>
+    </button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ======================= 左栏：爬取 ======================= -->
+  <aside class="col col-left">
+
+    <section class="card">
+      <div class="url-row">
+        <input id="urlInput" type="text" spellcheck="false"
+               placeholder="粘贴网址：视频页 / 音乐页 / 小说页 / 直链">
+        <button id="crawlBtn" class="btn primary">爬取</button>
+      </div>
+      <div class="opts">
+        <select id="quality" title="画质 / 格式">
+          <option value="best">最佳画质</option>
+          <option value="2160">2160p / 4K</option>
+          <option value="1440">1440p / 2K</option>
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+          <option value="480">480p</option>
+          <option value="audio">仅音频流</option>
+        </select>
+        <select id="engine" title="下载引擎">
+          <option value="auto">自动路由</option>
+          <option value="scrapling">Scrapling 反爬侦察（优先）</option>
+          <option value="ytdlp">yt-dlp</option>
+          <option value="gallery-dl">gallery-dl</option>
+          <option value="streamlink">streamlink</option>
+          <option value="aria2">aria2c</option>
+          <option value="http">内置分片</option>
+        </select>
+        <input id="cobalt" type="text" placeholder="cobalt 解析实例（可选）" title="cobalt 在线解析 API 实例地址，留空则不启用">
+        <label class="check"><input type="checkbox" id="audioOnly"> 只取音频</label>
+        <label class="check num" title="HLS 分片并发数：16 默认够用，速度慢可试 32~48（再高收益很小）"><input type="number" id="threads" min="1" max="64" value="16"> 线程</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>爬取进度</span>
+        <span class="tag" id="taskState">空闲</span>
+      </div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="prog-meta">
+        <span id="progPct">0%</span>
+        <span id="progMsg" class="ellipsis">等待任务</span>
+      </div>
+      <div class="task-file" id="taskFile" hidden></div>
+    </section>
+
+    <!-- 爬取内容选择：识别完成后在此列出候选，勾选/设定范围后再下载 -->
+    <section class="card pick-card" id="pickCard" hidden>
+      <div class="card-title">
+        <span>爬取内容选择</span>
+        <button id="pickBack" class="btn tiny ghost" hidden>← 返回上级</button>
+      </div>
+      <div class="pick-sub" id="pickSub"></div>
+      <div class="pick-tools">
+        <input id="pickSearch" type="text" spellcheck="false" placeholder="在候选里筛选标题 / 集数">
+        <button class="btn tiny" id="pickAll">全选</button>
+        <button class="btn tiny" id="pickNone">清空</button>
+      </div>
+      <div class="pick-list" id="pickList"></div>
+      <div class="pick-foot">
+        <span class="pick-count" id="pickCount">未选择</span>
+        <button class="btn primary" id="pickOk" disabled>开始下载所选</button>
+      </div>
+    </section>
+
+    <!-- 识别失败 / 无候选：独立提示块，不出现选择与下载控件 -->
+    <section class="card pick-card" id="pickError" hidden>
+      <div class="pick-empty" id="pickErrorMsg"></div>
+      <button class="btn tiny primary" id="pickRetry" type="button">重新识别</button>
+    </section>
+
+    <section class="card grow">
+      <div class="card-title">
+        <span>文件存储</span>
+        <span class="title-actions">
+          <button id="editRoot" class="btn tiny">改路径</button>
+          <button id="refreshTree" class="btn tiny">刷新</button>
+          <button id="folderToggle" class="btn tiny">折叠</button>
+        </span>
+      </div>
+
+      <div id="rootEdit" class="root-edit" hidden>
+        <div class="dir-bar">
+          <input id="rootInput" type="text" spellcheck="false" placeholder="输入或粘贴下载目录路径，例如 D:\Media">
+          <button id="applyRoot" class="btn small primary">应用</button>
+        </div>
+        <div class="quick-paths" id="quickPaths"></div>
+      </div>
+
+      <div class="root-line" id="rootLine"></div>
+      <div class="tree-tools">
+        <button id="newFolderTop" class="btn tiny ghost" title="在下载根目录新建文件夹">＋ 新建文件夹</button>
+        <button id="treeExpandAll" class="btn tiny ghost" title="把所有文件夹都展开">展开全部</button>
+        <button id="treeCollapseAll" class="btn tiny ghost" title="把所有文件夹都收起">收起全部</button>
+      </div>
+      <div id="tree" class="tree"><div class="empty-hint">正在读取目录…</div></div>
+    </section>
+  </aside>
+
+  <!-- ======================= 中栏：播放 / 阅读 ======================= -->
+  <section class="col col-mid">
+    <div class="viewer-wrap">
+
+      <div class="viewer active" id="viewEmpty">
+        <div class="empty-state">
+          <div class="empty-icon">▶</div>
+          <h2>中间是播放区</h2>
+          <p>爬取完成后会自动按内容类型打开对应的窗口：</p>
+          <ul>
+            <li><b>视频</b> → Video.js 播放器</li>
+            <li><b>音乐</b> → APlayer 播放器</li>
+            <li><b>小说</b> → epub.js 阅读器 / 文本阅读器</li>
+          </ul>
+          <p class="muted">也可以直接点左侧文件树里的任意文件。</p>
+        </div>
+      </div>
+
+      <div class="viewer" id="viewVideo">
+        <div class="stage">
+          <video id="vjs" class="video-js vjs-big-play-centered" controls playsinline preload="auto"></video>
+          <div class="media-warn" id="videoWarn" hidden></div>
+        </div>
+      </div>
+
+      <div class="viewer" id="viewAudio">
+        <div class="audio-stage">
+          <div class="audio-art" id="audioArt"><span>♪</span></div>
+          <div class="audio-title" id="audioTitle">未选择音频</div>
+          <div id="aplayer" class="aplayer-host"></div>
+        </div>
+      </div>
+
+      <div class="viewer" id="viewBook">
+        <div class="book-shell">
+          <div class="book-bar">
+            <span class="book-name ellipsis" id="bookName">未打开书籍</span>
+            <span class="book-tools">
+              <button class="btn tiny" id="bookPrev">上一页</button>
+              <button class="btn tiny" id="bookNext">下一页</button>
+              <button class="btn tiny" id="fontMinus">A−</button>
+              <button class="btn tiny" id="fontPlus">A+</button>
+            </span>
+          </div>
+          <div id="reader" class="reader"><div class="empty-hint">从左侧选择 epub / txt / md 文件</div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="nowbar">
+      <span class="now-label">当前</span>
+      <span class="ellipsis" id="nowText">未选择文件</span>
+      <button class="btn tiny ghost" id="revealBtn" title="在资源管理器中显示">定位文件</button>
+      <button class="btn tiny ghost" id="cinemaBtn" title="全屏观看（Esc 退出）">⛶ 影院</button>
+    </div>
+  </section>
+
+  <!-- ======================= 右栏：投屏 ======================= -->
+  <aside class="col col-right">
+    <section class="card">
+      <div class="card-title"><span>投屏</span><span class="tag" id="castTag">就绪</span></div>
+
+      <div class="cast-block" id="tvBlock">
+        <div class="cast-title">投到家里的电视 · DLNA<button id="tvRefresh" class="btn tiny ghost" title="重新搜索同一 Wi-Fi 下的电视">刷新</button></div>
+        <div class="cast-state" id="tvState">正在搜索同一 Wi-Fi 下的电视…</div>
+        <div class="tv-list" id="tvList"></div>
+        <div class="row2" id="tvCtrl" hidden>
+          <button id="tvPause" class="btn small ghost">暂停</button>
+          <button id="tvPlay" class="btn small ghost">继续</button>
+          <button id="tvStop" class="btn small ghost">停止</button>
+        </div>
+        <p class="hint">电视和电脑连同一个 Wi-Fi；先在文件树点开一个视频/音乐，再选电视即可。支持 DLNA/UPnP 投屏的电视（小米、海信、TCL、索尼、LG、三星等多数智能电视）。手机端：在手机播放页点「📺 投到电视」。</p>
+      </div>
+
+      <div class="cast-block">
+        <button id="castNative" class="btn wide">浏览器直投（AirPlay / Chromecast）</button>
+        <p class="hint">调用浏览器 Remote Playback，仅部分浏览器和接收设备支持；用不了时请用上面的电视列表。</p>
+      </div>
+
+      <div class="cast-block">
+        <div class="cast-title">投屏工具 · 选一个启动</div>
+        <div class="tool-list" id="toolList"></div>
+        <p class="hint">检测本机已安装的投屏程序；未安装时提供安装入口。启动后按各工具自身提示配对或扫码接收。</p>
+      </div>
+
+      <div class="cast-block">
+        <div class="cast-title">手机扫码接着看</div>
+        <div class="qr" id="qr"><span class="muted">生成中…</span></div>
+        <div class="qr-tip" id="qrTip">扫码在手机/平板上打开本工作台</div>
+        <div class="lan-link ellipsis" id="lanLink">—</div>
+        <div class="row2">
+          <button id="copyLan" class="btn small">复制链接</button>
+          <button id="openLan" class="btn small ghost">打开</button>
+        </div>
+        <div class="row2">
+          <button id="fwFix" class="btn small ghost" title="添加一条只允许本地子网访问本端口的入站规则（会弹 UAC 确认）">扫码打不开？放行防火墙</button>
+        </div>
+        <p class="hint">手机和电脑要连同一个 Wi-Fi；扫码打不开时，可先点上面「放行防火墙」，或直接用下方 USB 数据线直连。</p>
+      </div>
+
+      <div class="cast-block" id="usbBlock">
+        <div class="cast-title">USB 数据线直连 · 安卓手机</div>
+        <div class="cast-state" id="usbState">检测中…</div>
+        <div class="row2">
+          <button id="usbOpen" class="btn small">USB 打开到手机</button>
+          <button id="usbLan" class="btn small ghost" title="让手机用同一 Wi-Fi 的局域网地址打开">用局域网地址打开</button>
+        </div>
+        <p class="hint">不依赖 Wi-Fi 和防火墙：adb reverse 把手机 127.0.0.1:端口 映射到本机，直接打开工作台或当前文件的手机播放页。</p>
+        <p class="hint" id="usbResult" hidden></p>
+      </div>
+
+      <div class="cast-block">
+        <div class="cast-title">当前播放</div>
+        <div class="cast-now ellipsis" id="castNow">未选择</div>
+        <div class="cast-now-sub" id="castNowSub">—</div>
+      </div>
+    </section>
+  </aside>
+
+</main>
+
+<!-- 影院模式：左右收纳后的小三角 -->
+<div class="edge-tab left" id="edgeLeft" data-side="left" title="拉出爬取栏"><span>▶</span></div>
+<div class="edge-tab right" id="edgeRight" data-side="right" title="拉出投屏栏"><span>◀</span></div>
+
+<!-- 彻底删除确认 -->
+<div class="del-mask" id="delMask" hidden>
+  <div class="del-modal" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="del-icon">🗑</div>
+    <h3 id="delTitle">是否删除？</h3>
+    <p class="del-text" id="delText"></p>
+    <p class="del-note" id="delNote">彻底删除后无法恢复（文件不会进入回收站）。</p>
+    <div class="del-actions">
+      <button type="button" class="btn small" id="delCancel">取消</button>
+      <button type="button" class="btn small danger" id="delOk">彻底删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新建文件夹 -->
+<div class="del-mask" id="mkdirMask" hidden>
+  <div class="del-modal" role="dialog" aria-modal="true" aria-labelledby="mkdirTitle">
+    <div class="del-icon">📁</div>
+    <h3 id="mkdirTitle">新建文件夹</h3>
+    <p class="del-text" id="mkdirWhere"></p>
+    <input id="mkdirName" class="mkdir-input" type="text" spellcheck="false" maxlength="100" placeholder="输入文件夹名称">
+    <p class="del-note" id="mkdirNote"></p>
+    <div class="del-actions">
+      <button type="button" class="btn small" id="mkdirCancel">取消</button>
+      <button type="button" class="btn small primary" id="mkdirOk">新建</button>
+    </div>
+  </div>
+</div>
+
+<!-- 插件更新：顶部抽屉，按爬虫 / 投屏分组 -->
+<div class="upd-drawer" id="updateDrawer" hidden>
+  <div class="upd-panel">
+    <div class="upd-head">
+      <div class="upd-title">插件更新 <span class="tag" id="updateTag">就绪</span></div>
+      <div class="upd-tools">
+        <label class="update-auto"><input type="checkbox" id="updateAuto"> 有新版本自动安装</label>
+        <button id="updateCheck" class="btn small ghost">立即检查</button>
+        <button id="updateClose" class="btn small ghost" title="关闭">✕</button>
+      </div>
+    </div>
+    <div class="update-meta" id="updateMeta">尚未检查</div>
+
+    <div class="gh-card" id="ghCard">
+      <div class="gh-head">
+        <span class="gh-title">GitHub 账号</span>
+        <span id="ghState" class="ubadge unknown">未授权</span>
+      </div>
+      <div class="gh-anon" id="ghAnon">
+        <div class="gh-paste">
+          <input id="ghToken" type="password" placeholder="粘贴个人访问令牌（只读 public_repo）" autocomplete="off" spellcheck="false">
+          <button id="ghTokenSave" class="btn tiny" type="button">授权</button>
+        </div>
+        <div class="gh-links">
+          <button id="ghOpenToken" class="btn small ghost" type="button">新建令牌</button>
+          <button id="ghOauthStart" class="btn small" type="button">GitHub 一键授权</button>
+        </div>
+        <p class="gh-hint">令牌仅存本机，用于提高 GitHub 接口限额；一键授权需先展开下方填写你自己的 OAuth App 凭证。</p>
+        <details class="gh-oauth-cfg">
+          <summary>OAuth App 凭证配置（可选）</summary>
+          <div class="gh-paste">
+            <input id="ghClientId" placeholder="client_id" autocomplete="off" spellcheck="false">
+            <input id="ghClientSecret" type="password" placeholder="client_secret" autocomplete="off" spellcheck="false">
+            <button id="ghOauthSave" class="btn tiny" type="button">保存凭证</button>
+          </div>
+        </details>
+      </div>
+      <div class="gh-auth" id="ghAuth" hidden>
+        <img id="ghAvatar" class="gh-avatar" alt="">
+        <div class="gh-id">
+          <div class="gh-login" id="ghLogin">—</div>
+          <div class="gh-masked" id="ghMasked"></div>
+        </div>
+        <button id="ghLogout" class="btn small danger" type="button">退出</button>
+      </div>
+    </div>
+
+    <div class="upd-groups">
+      <div class="upd-group">
+        <div class="upd-group-title">爬虫 / 解析线路</div>
+        <div class="update-list" id="updateListCrawler"></div>
+      </div>
+      <div class="upd-group">
+        <div class="upd-group-title">投屏 / 推送线路</div>
+        <div class="update-list" id="updateListCast"></div>
+      </div>
+    </div>
+    <div class="update-log" id="updateLog"></div>
+  </div>
+</div>
+
+<script src="/static/vendor/video.min.js"></script>
+<script src="/static/vendor/APlayer.min.js"></script>
+<script src="/static/vendor/jszip.min.js"></script>
+<script src="/static/vendor/epub.min.js"></script>
+<script src="/static/fx.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

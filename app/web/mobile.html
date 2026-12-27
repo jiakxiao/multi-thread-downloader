@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>多线程下载器 · 手机版</title>
+<link rel="stylesheet" href="/static/mobile.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><span class="logo">⚡</span>多线程下载器</div>
+    <div class="top-actions">
+      <button id="updateMenuBtn" class="icon-btn" type="button" title="插件更新" aria-label="插件更新">
+        ⬆<span id="updateMenuBadge" class="upd-menu-dot" hidden></span>
+      </button>
+      <button id="btnSettings" class="icon-btn" type="button" title="设置" aria-label="设置">⚙</button>
+    </div>
+  </header>
+
+  <main id="views">
+    <!-- ============ 下载 ============ -->
+    <section class="view active" id="view-download">
+      <div class="card">
+        <div class="lbl">网页地址</div>
+        <div class="input-row">
+          <input id="dlUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="粘贴视频 / 小说 / 音乐页面链接">
+          <button id="dlPaste" class="mini" type="button">粘贴</button>
+        </div>
+        <details class="more">
+          <summary>下载选项</summary>
+          <div class="opt-grid">
+            <label>画质
+              <select id="dlQuality">
+                <option value="best">最佳</option>
+                <option value="2160">4K (2160p)</option>
+                <option value="1440">2K (1440p)</option>
+                <option value="1080">1080p</option>
+                <option value="720">720p</option>
+                <option value="480">480p</option>
+                <option value="audio">仅音频</option>
+              </select>
+            </label>
+            <label>线程
+              <input id="dlThreads" type="number" min="1" max="64" inputmode="numeric" value="16">
+            </label>
+            <label>引擎
+              <select id="dlEngine">
+                <option value="auto">自动</option>
+                <option value="scrapling">Scrapling 反爬侦察（优先）</option>
+                <option value="ytdlp">yt-dlp</option>
+                <option value="gallery-dl">gallery-dl</option>
+                <option value="streamlink">streamlink</option>
+                <option value="aria2">aria2c</option>
+                <option value="http">内置分片</option>
+              </select>
+            </label>
+            <label class="chk"><input id="dlAudio" type="checkbox"> 只要音频（MP3）</label>
+          </div>
+        </details>
+        <button id="dlGo" class="primary big" type="button">开始爬取</button>
+      </div>
+
+      <div class="card" id="taskCard">
+        <div class="row-between"><b>下载任务</b><span id="taskState" class="badge">空闲</span></div>
+        <div class="bar"><i id="taskFill"></i></div>
+        <div class="row-between small"><span id="taskMsg" class="ellipsis">—</span><span id="taskPct">0%</span></div>
+        <div id="taskFile" class="small muted ellipsis"></div>
+      </div>
+    </section>
+
+    <!-- ============ 文件 ============ -->
+    <section class="view" id="view-files">
+      <div id="breadcrumb" class="crumb"></div>
+      <div class="files-tools">
+        <input id="filesSearch" placeholder="搜索当前文件夹…" autocomplete="off">
+        <button id="dirUp" class="mini" type="button" title="上一级">⬆</button>
+        <button id="refreshFiles" class="mini" type="button" title="刷新">⟳</button>
+      </div>
+      <div class="files-actions">
+        <button id="newFolder" class="mini" type="button">＋ 新建文件夹</button>
+        <span id="filesInfo" class="small muted"></span>
+      </div>
+      <div id="fileList" class="file-list"></div>
+    </section>
+
+    <!-- ============ 投屏 ============ -->
+    <section class="view" id="view-cast">
+      <div class="card">
+        <div class="row-between"><b>投到家里的电视</b><button id="castRefresh" class="mini" type="button">刷新</button></div>
+        <p class="small muted">电视和电脑连在同一个 Wi-Fi，并在电视上开启 DLNA / 多屏互动。播放视频或音乐时，也可以点页面里的「📺 投到电视」。</p>
+        <div id="castList" class="tv-list"></div>
+        <div id="castCtl" class="tv-ctl" hidden>
+          <span id="castState" class="small"></span>
+          <div class="tv-ctl-btns">
+            <button class="mini" data-act="pause" type="button">暂停</button>
+            <button class="mini" data-act="play" type="button">继续</button>
+            <button class="mini" data-act="stop" type="button">停止</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl">投屏工具 · 选一个启动</div>
+        <div id="toolList" class="tool-list"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">服务器</div>
+        <div id="srvInfo" class="small muted"></div>
+        <button id="srvSettings" class="mini" type="button">修改服务器地址</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-tab="download" type="button"><span class="ti">⬇</span><span>下载</span></button>
+    <button class="tab" data-tab="files" type="button"><span class="ti">📁</span><span>文件</span></button>
+    <button class="tab" data-tab="cast" type="button"><span class="ti">📺</span><span>投屏</span></button>
+  </nav>
+</div>
+
+<!-- 插件更新抽屉 -->
+<div id="updateDrawer" class="mask" hidden>
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-head-txt">
+        <div class="sheet-title">插件更新 <span id="updateTag" class="small muted">就绪</span></div>
+        <div id="updateMeta" class="small muted">尚未检查</div>
+      </div>
+      <button id="updateClose" class="icon-btn" type="button">✕</button>
+    </div>
+    <div class="upd-tools-row">
+      <label class="update-auto"><input type="checkbox" id="updateAuto"> 自动安装新版本</label>
+      <button id="updateCheck" class="mini" type="button">立即检查</button>
+    </div>
+    <div class="gh-card" id="ghCard">
+      <div class="gh-head">
+        <span class="gh-title">GitHub 账号</span>
+        <span id="ghState" class="ubadge unknown">未授权</span>
+      </div>
+      <div class="gh-anon" id="ghAnon">
+        <div class="gh-paste">
+          <input id="ghToken" type="password" placeholder="粘贴个人访问令牌（只读 public_repo）" autocomplete="off" spellcheck="false">
+          <button id="ghTokenSave" class="mini" type="button">授权</button>
+        </div>
+        <div class="gh-links">
+          <button id="ghOpenToken" class="mini" type="button">新建令牌</button>
+          <button id="ghOauthStart" class="mini" type="button">一键授权</button>
+        </div>
+        <p class="gh-hint">令牌仅存本机，用于提高 GitHub 限额；一键授权需先填自己的 OAuth App 凭证。</p>
+        <details class="gh-oauth-cfg">
+          <summary>OAuth App 凭证（可选）</summary>
+          <div class="gh-paste">
+            <input id="ghClientId" placeholder="client_id" autocomplete="off" spellcheck="false">
+            <input id="ghClientSecret" type="password" placeholder="client_secret" autocomplete="off" spellcheck="false">
+            <button id="ghOauthSave" class="mini" type="button">保存</button>
+          </div>
+        </details>
+      </div>
+      <div class="gh-auth" id="ghAuth" hidden>
+        <img id="ghAvatar" class="gh-avatar" alt="">
+        <div class="gh-id">
+          <div class="gh-login" id="ghLogin">—</div>
+          <div class="gh-masked" id="ghMasked"></div>
+        </div>
+        <button id="ghLogout" class="mini danger" type="button">退出</button>
+      </div>
+    </div>
+    <div class="upd-group">
+      <div class="upd-group-title">爬虫 / 解析线路</div>
+      <div id="updateListCrawler" class="update-list"></div>
+    </div>
+    <div class="upd-group">
+      <div class="upd-group-title">投屏 / 推送线路</div>
+      <div id="updateListCast" class="update-list"></div>
+    </div>
+    <div id="updateLog" class="update-log"></div>
+  </div>
+</div>
+
+<!-- 候选选择 -->
+<div id="sheetPick" class="mask" hidden>
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-head-txt"><div class="sheet-title" id="pickTitle">选择要爬的内容</div><div class="sheet-sub" id="pickSub"></div></div>
+      <button id="pickClose" class="icon-btn" type="button">✕</button>
+    </div>
+    <input id="pickSearch" class="sheet-search" placeholder="在候选里筛选…" autocomplete="off">
+    <div id="pickList" class="pick-list"></div>
+    <div class="sheet-foot">
+      <span id="pickCount" class="small muted">已选 0 项</span>
+      <div class="foot-btns">
+        <button id="pickBack" class="mini" type="button" hidden>返回上级</button>
+        <button id="pickAll" class="mini" type="button">全选</button>
+        <button id="pickOk" class="primary" type="button">开始下载</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 播放器 -->
+<div id="sheetPlayer" class="mask player" hidden>
+  <div class="player-wrap">
+    <div class="player-head">
+      <button id="plClose" class="icon-btn" type="button">←</button>
+      <div id="plTitle" class="player-title"></div>
+      <button id="plRotate" class="icon-btn" type="button" title="旋转屏幕">⟳</button>
+    </div>
+    <div id="plStage" class="player-stage"></div>
+    <div id="plActions" class="player-actions">
+      <button id="plFull" class="mini" type="button">⛶ 全屏 / 放大</button>
+      <button id="plTv" class="mini" type="button">📺 投到电视</button>
+      <span id="plInfo" class="small muted ellipsis"></span>
+    </div>
+    <div id="plBookTools" class="book-tools" hidden>
+      <button class="mini" data-fs="-1" type="button">A－</button>
+      <button class="mini" data-fs="+1" type="button">A＋</button>
+      <span class="small muted">字号</span>
+    </div>
+  </div>
+</div>
+
+<!-- 投屏设备（从播放器打开） -->
+<div id="sheetTv" class="mask" hidden>
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-head-txt"><div class="sheet-title">📺 投到电视</div><div class="sheet-sub" id="tvSub"></div></div>
+      <button id="tvClose" class="icon-btn" type="button">✕</button>
+    </div>
+    <p class="small muted pad">电视需与电脑在同一 Wi-Fi，并开启 DLNA / 多屏互动。</p>
+    <div id="tvList" class="tv-list"></div>
+    <div id="tvCtl" class="tv-ctl" hidden>
+      <span id="tvState" class="small"></span>
+      <div class="tv-ctl-btns">
+        <button class="mini" data-act="pause" type="button">暂停</button>
+        <button class="mini" data-act="play" type="button">继续</button>
+        <button class="mini" data-act="stop" type="button">停止</button>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="small muted ellipsis" id="tvMsg"></span><button id="tvRefresh" class="mini" type="button">重新搜索</button></div>
+  </div>
+</div>
+
+<!-- 通用对话框 -->
+<div id="dlg" class="mask" hidden>
+  <div class="dlg">
+    <div class="dlg-title" id="dlgTitle">确认</div>
+    <div class="dlg-text" id="dlgText"></div>
+    <input id="dlgInput" class="dlg-input" hidden autocomplete="off">
+    <div class="dlg-actions">
+      <button id="dlgCancel" class="mini" type="button">取消</button>
+      <button id="dlgOk" class="primary" type="button">确定</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastHost" class="toast-host"></div>
+<script src="/static/vendor/epub.min.js"></script>
+<script src="/static/mobile.js"></script>
+</body>
+</html>
