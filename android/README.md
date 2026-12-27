@@ -12,15 +12,15 @@
 
 ```
 android/
-  settings.gradle / build.gradle / gradle.properties / local.properties / keystore.properties
+  settings.gradle / build.gradle / gradle.properties
   app/build.gradle
   app/src/main/AndroidManifest.xml
   app/src/main/java/com/mtdl/app/MainActivity.java
   app/src/main/res/values/{strings,colors,styles}.xml
-  app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+  app/src/main/res/mipmap-xxxhdpi/ic_launcher.png   # 二进制图标，本地补齐，未随仓库上传
 ```
 
-`keystore.properties` 指向 `build_tools/mtdl-release.keystore`（alias `mtdl`）。不要提交密钥到公开仓库。
+> 以下为**本地私有**文件，已在 `.gitignore` 排除、不随仓库分发：`local.properties`（SDK 路径）、`keystore.properties`（签名配置）、`build_tools/mtdl-release.keystore`（签名库）。`keystore.properties` 指向该 keystore（alias `mtdl`）；clone 后按本机环境自行创建，缺失时构建不配置签名。`ic_launcher.png` 为二进制图标，需自行补齐（建议 192×192 px）。
 
 ## 构建（离线可用）
 
