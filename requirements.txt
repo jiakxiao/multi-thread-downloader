@@ -1,0 +1,20 @@
+# 多线程下载器 · Python 依赖锁定清单
+# 安装：py -m pip install -r requirements.txt
+# 说明：引擎多数线路以子进程方式调用外部 CLI，下列为 pip 安装的库；
+#       aria2c、ffmpeg 为系统级外部程序，见 README「安装依赖」。
+
+# ---- Web 工作台运行时 ----
+qrcode==8.2
+imageio-ffmpeg==0.8.2
+pychromecast==14.1.1
+pyatv==0.18.0
+
+# ---- 解析 / 爬虫线路 ----
+yt-dlp==2026.12.12
+gallery-dl==1.32.23
+streamlink==8.6.3
+scrapling==0.5.4
+patchright==1.64.4
+playwright==1.65.3
+curl_cffi==0.17.1
+httpx==0.28.1

@@ -1,0 +1,64 @@
+# ---- 构建 / 打包产物 ----
+build/
+dist/
+out/
+*.spec.bak
+android/app/build/
+android/build/
+android/.gradle/
+
+# ---- 本地备份快照 ----
+backups/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+env/
+
+# ---- 签名 / 私钥 / 凭证（绝对不入库）----
+*.jks
+*.keystore
+*.p12
+*.cer
+*.pem
+*.key
+*.pfx
+*.p7b
+*.mobileprovision
+local.properties
+keystore.properties
+google-services.json
+secrets.properties
+id_rsa
+id_ed25519
+
+# ---- IDE / 工程元数据 ----
+.idea/
+*.iml
+.vscode/
+node_modules/
+oh_modules/
+.hvigor/
+
+# ---- 日志 ----
+*.log
+
+# ---- 二进制图标（文本发布通道不推二进制，需自行补充）----
+*.ico
+*.png
+
+# ---- 内部开发台账（不随公开仓库分发）----
+.supervisor/CONTRACT.md
+.supervisor/PINNED.md
+.supervisor/STATUS.md
+
+# ---- 平台内部目录 ----
+.agents/
+.dbx/
+
+# 保留项目清单
+!project.json

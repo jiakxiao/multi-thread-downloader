@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "multi-thread-downloader",
+  "description": "把网络上的视频、电影、剧集、音乐、图片和任意文件多线程下载到本机：先侦察页面里的真实直链，再用 yt-dlp 解析 1800+ 站点并并发抓分片，最后用 aria2c 或内置分片多连接加速；支持断点续传、批量清单、限速、只取音频。",
+  "extensions": {
+    "com.doubao": {
+      "icon": "./com.doubao/assets/icon.png",
+      "displayName": {
+        "zh": "多线程下载器"
+      },
+      "displayDescription": {
+        "zh": "把视频、音乐、图片、文档等网络文件多线程下载到本机。按三层接力执行：Scrapling 侦察页面真实地址，yt-dlp 解析站点与 HLS/DASH 分片，aria2c 或内置分片多连接加速。支持断点续传、批量清单、限速、提取音频与字幕。"
+      }
+    }
+  }
+}
