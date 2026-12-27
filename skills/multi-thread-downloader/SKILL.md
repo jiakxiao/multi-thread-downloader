@@ -66,20 +66,20 @@ py "<插件根>/app/server.py" --port 8899     # 端口被占用时换一个
 
 ```bash
 # 视频/剧集（自动选最佳画质，16 并发分片）
-mtdl "https://站点/watch/xxx" -d D:\Downloads
-mtdl "https://站点/播放列表" -d D:\Downloads --single        # 只下这一集
-mtdl "https://站点/watch/xxx" -q 1080 -d D:\Downloads       # 指定 1080p
+mtdl "https://站点/watch/xxx" -d <下载目录>
+mtdl "https://站点/播放列表" -d <下载目录> --single        # 只下这一集
+mtdl "https://站点/watch/xxx" -q 1080 -d <下载目录>       # 指定 1080p
 
 # 音乐：只取音频并转 mp3（需 ffmpeg）
-mtdl "https://站点/watch/xxx" --mp3 -d D:\Music
-mtdl "https://站点/album" --mp3 --audio-format flac -d D:\Music
+mtdl "https://站点/watch/xxx" --mp3 -d <音乐目录>
+mtdl "https://站点/album" --mp3 --audio-format flac -d <音乐目录>
 
 # 直链大文件（aria2 或内置分片多线程 + 续传）
 mtdl "https://example.com/big.zip" -n 16
-mtdl "https://example.com/movie.mp4" -d D:\Downloads --limit-rate 5M
+mtdl "https://example.com/movie.mp4" -d <下载目录> --limit-rate 5M
 
 # 批量：一行一个地址，# 开头为注释
-mtdl -i urls.txt -d D:\Downloads -j 4
+mtdl -i urls.txt -d <下载目录> -j 4
 
 # 需要登录的内容：读取本机浏览器 Cookie（仅用用户自己的账号）
 mtdl "https://站点/watch/xxx" --cookies-from-browser chrome
@@ -97,14 +97,14 @@ mtdl "https://站点/watch/xxx" --out-name "双帝之战 第01集"
 py <skill>/scripts/mtdl_inspect.py "https://页面" --json [--query "双帝之战"]
 
 # 小说：自动找目录、逐章抓正文、合并为一个 TXT
-mtdl book "https://站点/book/123/" -d D:\Books --out-name "书名" --delay 0.15
+mtdl book "https://站点/book/123/" -d <小说目录> --out-name "书名" --delay 0.15
 ```
 
 yt-dlp 直调模板（脚本不可用时）：
 
 ```bash
-yt-dlp -N 16 -f "bv*+ba/b" --merge-output-format mp4 -P "D:\Downloads" "URL"
-yt-dlp -N 16 -x --audio-format mp3 -P "D:\Music" "URL"
+yt-dlp -N 16 -f "bv*+ba/b" --merge-output-format mp4 -P "<下载目录>" "URL"
+yt-dlp -N 16 -x --audio-format mp3 -P "<音乐目录>" "URL"
 ```
 
 ## 关键参数
