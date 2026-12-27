@@ -1105,6 +1105,19 @@
 - [x] 本地 `web.json` 无测试令牌/secret 残留；PC/手机页账号节点下发齐全。
 - [x] 引擎 SHA1 未改动。
 
+## v2.7.10 发布记录 · 2026-12-27 · 成品包打包并发布 Release
 
+**成品产物（仅走 Release 附件，不进源码树）**
+- Windows：`MTDownloader.exe`（PyInstaller 6.22.3 单文件，Python 3.14.3，164.08 MB）。
+- 安卓：`MTDownloader-2.7.10.apk`（AGP 9.1.0 / Gradle 9.3.1 / JDK21，minSdk 26 / target 36，versionCode 2710，0.65 MB，本地私有签名）。
 
+**Release**
+- 仓库：`jiakxiao/multi-thread-downloader`；tag `v2.7.10` → main HEAD `8d646d21a9`。
+- 链接：https://github.com/jiakxiao/multi-thread-downloader/releases/tag/v2.7.10
+
+**合规**
+- 源码树无 EXE/APK/图标二进制/签名私钥；`keystore.properties`、`local.properties`、`*.keystore` 均本地 gitignore，远程与提交历史均无泄露。
+- 外部依赖 `aria2c`/`ffmpeg`、渲染浏览器 `ms-playwright`、图标按 README 本地补齐。
+
+**回退**：源码回退到 v2.7.10 之前提交；成品包以本 Release 附件为准，不随 clone 分发。
 
